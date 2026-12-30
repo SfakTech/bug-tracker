@@ -26,4 +26,5 @@ check "other user cannot change status" '^404$' "$(post user "/tickets/$a/status
 check "other user cannot take ticket" '^404$' "$(post user "/tickets/$a/assign")"
 check "admin can assign" '^302$' "$(post admin "/tickets/$a/assign" -d user_id=2)"
 check "assignee can view" '^200$' "$(req user "/tickets/$a")"
+check "assigned ticket is on the board" 'AdminTicket' "$(req user /board)"
 check "css is served" 'auth-page' "$(req user /assets/css/style.css)"

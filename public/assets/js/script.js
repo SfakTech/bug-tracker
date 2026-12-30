@@ -102,3 +102,91 @@ document.querySelectorAll('th[data-sort]').forEach(th => {
         rows.forEach(r => tbody.appendChild(r));
     });
 });
+
+// ===== BOARD =====
+
+const board = document.querySelector('.board');
+
+if (board) {
+    const message = document.getElementById('boardMessage');
+    let dragged = null;
+
+    const columnFor = status => board.querySelector(`.board-column[data-status="${status}"]`);
+
+    const place = (card, status) => {
+        columnFor(status).querySelector('.board-cards').prepend(card);
+        card.querySelector('select').value = status;
+        board.querySelectorAll('.board-column').forEach(column => {
+            column.querySelector('.board-count').textContent = column.querySelectorAll('.board-card').length;
+        });
+    };
+
+    // Move the card right away, and put it back if the server refuses.
+    const moveCard = async (card, status) => {
+        const previous = card.closest('.board-column').dataset.status;
+        if (previous === status || card.dataset.saving) return;
+
+        const title = card.querySelector('.board-title').textContent;
+        const form = card.querySelector('form');
+        place(card, status);
+        card.dataset.saving = 'true';
+        message.textContent = '';
+
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                body: new FormData(form),
+                redirect: 'manual',
+            });
+            // The server answers a saved status with a redirect, and anything else is an error.
+            if (response.type !== 'opaqueredirect') throw new Error(`Status ${response.status}`);
+            message.textContent = `${title} moved to ${status}.`;
+        } catch {
+            place(card, previous);
+            message.textContent = `Could not move ${title}. Reload the page and try again.`;
+        } finally {
+            delete card.dataset.saving;
+        }
+    };
+
+    board.addEventListener('dragstart', event => {
+        dragged = event.target.closest('.board-card');
+        if (!dragged) return;
+        event.dataTransfer.effectAllowed = 'move';
+        event.dataTransfer.setData('text/plain', '');
+        dragged.classList.add('dragging');
+    });
+
+    board.addEventListener('dragend', () => {
+        dragged?.classList.remove('dragging');
+        board.querySelectorAll('.drop-target').forEach(column => column.classList.remove('drop-target'));
+        dragged = null;
+    });
+
+    board.querySelectorAll('.board-column').forEach(column => {
+        column.addEventListener('dragover', event => {
+            if (!dragged) return;
+            event.preventDefault();
+            column.classList.add('drop-target');
+        });
+        column.addEventListener('dragleave', event => {
+            if (!column.contains(event.relatedTarget)) column.classList.remove('drop-target');
+        });
+        column.addEventListener('drop', event => {
+            if (!dragged) return;
+            event.preventDefault();
+            moveCard(dragged, column.dataset.status);
+        });
+    });
+
+    // Keyboard and touch users change the status from the select.
+    board.addEventListener('change', event => {
+        const card = event.target.closest('.board-card');
+        const status = event.target.value;
+        if (card.dataset.saving) {
+            event.target.value = card.closest('.board-column').dataset.status;
+            return;
+        }
+        moveCard(card, status).then(() => event.target.focus());
+    });
+}

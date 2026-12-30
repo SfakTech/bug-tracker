@@ -41,6 +41,19 @@ class TicketController extends Controller
         $this->view('tickets/index', compact('tickets', 'isAdmin', 'stats', 'page', 'totalPages', 'total'));
     }
 
+    public function board()
+    {
+        AuthMiddleware::handle();
+
+        $isAdmin = $_SESSION['user']['role'] === 'admin';
+        $columns = ['open' => [], 'in progress' => [], 'closed' => []];
+        foreach (Ticket::forBoard($isAdmin ? null : (int) $_SESSION['user']['id']) as $ticket) {
+            $columns[$ticket['status']][] = $ticket;
+        }
+
+        $this->view('tickets/board', compact('columns'));
+    }
+
     public function show(string $id)
     {
         AuthMiddleware::handle();

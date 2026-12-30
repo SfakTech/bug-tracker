@@ -22,7 +22,8 @@
             $navPath = $_SERVER['REQUEST_URI'];
             $onTickets = str_contains($navPath, '/tickets');
             $onAdmin   = str_contains($navPath, '/admin');
-            $onHome    = !$onTickets && !$onAdmin;
+            $onBoard   = str_contains($navPath, '/board');
+            $onHome    = !$onTickets && !$onAdmin && !$onBoard;
 
             require_once __DIR__ . '/../../Models/Ticket.php';
             $_isAdminNav = $_SESSION['user']['role'] === 'admin';
@@ -33,6 +34,10 @@
             <a href="/" class="nav-item <?= $onHome ? 'active' : '' ?>">
                 <i data-lucide="layout-dashboard"></i>
                 <span>Dashboard</span>
+            </a>
+            <a href="/board" class="nav-item <?= $onBoard ? 'active' : '' ?>">
+                <i data-lucide="columns-3"></i>
+                <span>Board</span>
             </a>
             <a href="/tickets" class="nav-item <?= $onTickets ? 'active' : '' ?>">
                 <i data-lucide="ticket"></i>

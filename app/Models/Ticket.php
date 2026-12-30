@@ -123,6 +123,22 @@ class Ticket
         return $stmt->fetchAll();
     }
 
+    // shortcut: loads every ticket, limit the closed column if the board gets slow
+    public static function forBoard(?int $userId = null): array
+    {
+        $db = DB::connect();
+        $where = $userId ? 'WHERE t.user_id = ? OR t.assigned_to = ?' : '';
+        $stmt = $db->prepare("
+            SELECT t.id, t.title, t.status, t.priority, au.name as assigned_user_name
+            FROM tickets t
+            LEFT JOIN users au ON t.assigned_to = au.id
+            $where
+            ORDER BY t.priority DESC, t.created_at DESC
+        ");
+        $stmt->execute($userId ? [$userId, $userId] : []);
+        return $stmt->fetchAll();
+    }
+
     public static function stats(?int $userId = null): array
     {
         $db = DB::connect();

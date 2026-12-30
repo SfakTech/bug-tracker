@@ -26,6 +26,7 @@ $router->post('/logout', 'AuthController@logout');
 $router->get('/', 'HomeController@index');
 
 /* TICKETS */
+$router->get('/board', 'TicketController@board');
 $router->get('/tickets', 'TicketController@index');
 $router->get('/tickets/create', 'TicketController@create');
 $router->post('/tickets', 'TicketController@store');

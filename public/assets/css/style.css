@@ -1264,3 +1264,102 @@ h6 {
 }
 
 /* EOF - Auth Page */
+
+/* SOF - Board */
+.board {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+}
+
+.board-message {
+    min-height: 22px;
+    text-align: left;
+    color: #666;
+}
+
+.board-column {
+    background: #eef0f3;
+    border: 2px solid transparent;
+    border-radius: 12px;
+    padding: 14px;
+}
+
+.board-column.drop-target {
+    border-color: #ff891c;
+    background: #fff7f0;
+}
+
+.board-heading {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: left;
+    margin-bottom: 12px;
+}
+
+.board-count,
+.board-assignee {
+    color: #666;
+    font-size: 12px;
+}
+
+.board-cards {
+    display: grid;
+    gap: 10px;
+    min-height: 80px;
+    align-content: start;
+}
+
+.board-card {
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    padding: 14px;
+    cursor: grab;
+}
+
+.board-card.dragging {
+    opacity: 0.4;
+}
+
+.board-title {
+    display: block;
+    color: #333;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.board-title:hover {
+    color: #b45309;
+}
+
+.board-title:focus-visible,
+.board-card select:focus-visible {
+    outline: 2px solid #ff891c;
+    outline-offset: 2px;
+}
+
+.board-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 10px 0;
+}
+
+.board-card select {
+    margin: 0;
+}
+
+@media (max-width: 768px) {
+    .board {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* EOF - Board */
