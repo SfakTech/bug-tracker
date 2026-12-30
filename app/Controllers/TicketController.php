@@ -8,6 +8,22 @@ require_once __DIR__ . '/../Middleware/AuthMiddleware.php';
 
 class TicketController extends Controller
 {
+    private function requireAccess(array|false $ticket): array
+    {
+        $user = $_SESSION['user'];
+        $allowed = $ticket && (
+            $user['role'] === 'admin'
+            || in_array((int) $user['id'], [(int) $ticket['user_id'], (int) $ticket['assigned_to']], true)
+        );
+        if (!$allowed) {
+            // Same response for missing and forbidden, so ticket ids can't be probed.
+            http_response_code(404);
+            echo "Ticket not found";
+            exit;
+        }
+        return $ticket;
+    }
+
     public function index()
     {
         AuthMiddleware::handle();
@@ -29,12 +45,7 @@ class TicketController extends Controller
     {
         AuthMiddleware::handle();
 
-        $ticket = Ticket::findWithUser((int) $id);
-        if (!$ticket) {
-            http_response_code(404);
-            echo "Ticket not found";
-            return;
-        }
+        $ticket = $this->requireAccess(Ticket::findWithUser((int) $id));
 
         $isAdmin = $_SESSION['user']['role'] === 'admin';
         $isOwner = (int) $ticket['user_id'] === (int) $_SESSION['user']['id'];
@@ -127,6 +138,7 @@ class TicketController extends Controller
     public function updateStatus(string $id)
     {
         AuthMiddleware::handle();
+        $this->requireAccess(Ticket::find((int) $id));
 
         $status = $_POST['status'] ?? '';
         $allowed = ['open', 'in progress', 'closed'];
@@ -135,19 +147,22 @@ class TicketController extends Controller
         }
 
         Ticket::updateStatus((int) $id, $status);
-        $redirect = $_POST['_redirect'] ?? "/tickets/$id";
-        $this->redirect($redirect);
+        $this->redirect(($_POST['_redirect'] ?? '') === '/tickets' ? '/tickets' : "/tickets/$id");
     }
 
     public function assign(string $id)
     {
         AuthMiddleware::handle();
 
-        $ticket = Ticket::find((int) $id);
-        if (!$ticket) $this->redirect('/tickets');
+        $this->requireAccess(Ticket::find((int) $id));
 
         $isAdmin  = $_SESSION['user']['role'] === 'admin';
         $assignTo = $isAdmin ? (int) ($_POST['user_id'] ?? $_SESSION['user']['id']) : (int) $_SESSION['user']['id'];
+
+        if (!$assignTo) {
+            $_SESSION['error'] = 'Choose a user to assign';
+            $this->redirect("/tickets/$id");
+        }
 
         Ticket::assign((int) $id, $assignTo);
         $_SESSION['success'] = 'Ticket assigned successfully';
@@ -157,6 +172,7 @@ class TicketController extends Controller
     public function addComment(string $id)
     {
         AuthMiddleware::handle();
+        $this->requireAccess(Ticket::find((int) $id));
 
         $body = trim($_POST['body'] ?? '');
         if (!empty($body)) {

@@ -60,14 +60,15 @@ class Ticket
     {
         $db = DB::connect();
         $stmt = $db->prepare("
-            INSERT INTO tickets (user_id, title, description, status)
-            VALUES (?, ?, ?, ?)
+            INSERT INTO tickets (user_id, title, description, status, priority)
+            VALUES (?, ?, ?, ?, ?)
         ");
         return $stmt->execute([
             $data['user_id'],
             $data['title'],
             $data['description'],
-            $data['status']
+            $data['status'],
+            $data['priority']
         ]);
     }
 
