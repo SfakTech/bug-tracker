@@ -91,8 +91,8 @@ document.querySelectorAll('th[data-sort]').forEach(th => {
                 av = priorityOrder[a.dataset.priority] ?? 99;
                 bv = priorityOrder[b.dataset.priority] ?? 99;
             } else if (col === 'date') {
-                av = a.cells[4].textContent.trim();
-                bv = b.cells[4].textContent.trim();
+                av = a.dataset.date;
+                bv = b.dataset.date;
             }
             if (av < bv) return sortState.asc ? -1 : 1;
             if (av > bv) return sortState.asc ?  1 : -1;

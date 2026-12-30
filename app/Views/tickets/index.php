@@ -67,7 +67,8 @@
                 <tr class="ticket-row"
                     data-title="<?= htmlspecialchars(strtolower($ticket['title'])) ?>"
                     data-status="<?= $ticket['status'] ?>"
-                    data-priority="<?= $ticket['priority'] ?>">
+                    data-priority="<?= $ticket['priority'] ?>"
+                    data-date="<?= $ticket['created_at'] ?>">
                     <td style="color:#aaa;font-size:13px"><?= $ticket['id'] ?></td>
                     <td><a href="/tickets/<?= $ticket['id'] ?>" style="color:#333;text-decoration:none;font-weight:500"><?= htmlspecialchars($ticket['title']) ?></a></td>
                     <td>
